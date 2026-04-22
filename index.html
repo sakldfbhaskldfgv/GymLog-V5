@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GymLog">
+<title>GymLog</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0a;--surf:#161616;--surf2:#202020;--surf3:#2a2a2a;
+  --acc:#c8ff00;--acc-dim:rgba(200,255,0,.11);--acc-dim2:rgba(200,255,0,.06);
+  --tx:#efefef;--tx2:#777;--tx3:#404040;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.13);
+  --red:#ff4444;--red-dim:rgba(255,68,68,.12);
+  --blue:#5b8aff;--blue-dim:rgba(91,138,255,.12);
+  --orange:#ff9500;--orange-dim:rgba(255,149,0,.12);
+  --r:13px;--rsm:8px;
+  --nav:64px;--safe:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Barlow',sans-serif;overflow:hidden}
+#app{max-width:430px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── HEADER ── */
+.hdr{padding:14px 18px 10px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;border-bottom:1px solid var(--bd);background:var(--bg)}
+.logo{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:var(--acc);letter-spacing:.04em}
+.logo span{color:var(--tx3)}
+.hdr-date{font-size:11px;color:var(--tx3)}
+
+/* ── PAGES ── */
+.pw{flex:1;overflow:hidden;position:relative}
+.pg{display:none;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 18px calc(var(--nav) + var(--safe) + 14px)}
+.pg.active{display:block}
+#pg-active{display:none;flex-direction:column;height:100%;padding:0}
+#pg-active.active{display:flex}
+
+.slbl{font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--tx3);text-transform:uppercase;margin-bottom:10px}
+
+/* ── WORKOUT CARDS ── */
+.wcard{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px}
+.wletter{width:44px;height:44px;border-radius:10px;background:var(--acc-dim);color:var(--acc);font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.winfo{flex:1;min-width:0;cursor:pointer}
+.wname{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.wmeta{font-size:12px;color:var(--tx2)}
+.wactions{display:flex;gap:5px;flex-shrink:0}
+
+/* ── BUTTONS ── */
+.ibtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--bd2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--tx2);flex-shrink:0;transition:all .15s}
+.ibtn:active{background:var(--surf2)}
+.ibtn.red:active{background:var(--red-dim);border-color:var(--red)}
+.addbtn{width:100%;padding:13px;border-radius:var(--r);border:1px dashed var(--bd2);background:transparent;color:var(--tx2);font-size:14px;font-family:'Barlow',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:3px}
+.addbtn:active{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+.backbtn{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--tx2);cursor:pointer;margin-bottom:14px;background:none;border:none;padding:0;font-family:'Barlow',sans-serif}
+.primebtn{width:100%;padding:15px;border-radius:var(--r);background:var(--acc);color:#0a0a0a;font-size:15px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;border:none;cursor:pointer;margin-top:8px}
+.primebtn:active{opacity:.85}
+
+/* ── WORKOUT PAGE HEADER ── */
+.wph{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.wph-letter{width:48px;height:48px;border-radius:12px;background:var(--acc-dim);color:var(--acc);font-family:'Barlow Condensed',sans-serif;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wph-info{flex:1;min-width:0}
+.wph-info h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wph-info p{font-size:12px;color:var(--tx2);margin-top:2px}
+
+/* ── EXERCISE CARDS ── */
+.excard{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:9px;overflow:hidden;transition:opacity .2s}
+.excard.dragging{opacity:.4}
+.excard.drag-over{border-color:var(--acc)}
+.exhdr{padding:13px 14px;display:flex;align-items:center;gap:7px}
+.drag-handle{color:var(--tx3);font-size:16px;cursor:grab;flex-shrink:0;padding:0 2px;touch-action:none}
+.drag-handle:active{cursor:grabbing}
+.ex-main{flex:1;min-width:0;cursor:pointer}
+.exname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exsumm{font-size:12px;color:var(--tx2);margin-top:2px}
+.exchev{color:var(--tx3);font-size:13px;transition:transform .2s;cursor:pointer;flex-shrink:0}
+.exchev.open{transform:rotate(180deg)}
+.exbody{display:none;border-top:1px solid var(--bd);padding:11px 14px}
+.exbody.open{display:block}
+
+/* ── SET ROWS ── */
+.set-labels{display:grid;grid-template-columns:20px 1fr 1fr 28px 18px;gap:5px;margin-bottom:5px}
+.slbl2{font-size:10px;color:var(--tx3);text-align:center;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.set-row{display:grid;grid-template-columns:20px 1fr 1fr 28px 18px;gap:5px;align-items:center;margin-bottom:7px}
+.snum{font-size:11px;color:var(--tx3);font-weight:700;text-align:center}
+.sinput{background:var(--surf2);border:1px solid var(--bd);border-radius:6px;padding:8px 3px;color:var(--tx);font-size:13px;font-family:'Barlow',sans-serif;width:100%;text-align:center;outline:none}
+.sinput:focus{border-color:var(--acc)}
+.scheck{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--bd2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.scheck.done{background:var(--acc);border-color:var(--acc)}
+.scheck.done::after{content:'✓';color:#0a0a0a;font-size:12px;font-weight:700}
+.sdel{width:18px;height:18px;border:none;background:transparent;cursor:pointer;color:var(--tx3);font-size:16px;display:flex;align-items:center;justify-content:center;padding:0}
+.sdel:active{color:var(--red)}
+
+/* set note */
+.set-note-row{margin-bottom:8px;margin-left:25px}
+.set-note-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--bd);padding:4px 0;color:var(--tx2);font-size:11px;font-family:'Barlow',sans-serif;outline:none}
+.set-note-input::placeholder{color:var(--tx3)}
+.set-note-input:focus{border-color:var(--acc);color:var(--tx)}
+
+.addsetbtn{width:100%;margin-top:3px;padding:8px;border-radius:6px;border:1px dashed var(--bd2);background:transparent;color:var(--tx2);font-size:12px;font-family:'Barlow',sans-serif;cursor:pointer}
+.addsetbtn:active{color:var(--acc);border-color:var(--acc)}
+
+/* exercise note */
+.ex-note-wrap{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}
+.ex-note-lbl{font-size:10px;color:var(--tx3);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.ex-note-ta{width:100%;background:var(--surf2);border:1px solid var(--bd);border-radius:6px;padding:9px 10px;color:var(--tx);font-size:13px;font-family:'Barlow',sans-serif;outline:none;resize:none;min-height:60px}
+.ex-note-ta:focus{border-color:var(--acc)}
+.ex-note-ta::placeholder{color:var(--tx3)}
+
+/* ── ACTIVE WORKOUT ── */
+.active-top{background:var(--surf);border-bottom:1px solid var(--bd);padding:13px 18px;flex-shrink:0}
+.active-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.active-wname{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.active-timer{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;flex-shrink:0}
+.prog-track{height:3px;background:var(--surf3);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--acc);border-radius:2px;transition:width .4s}
+.prog-txt{font-size:11px;color:var(--tx3);margin-top:5px}
+
+/* workout note on active */
+.workout-note-wrap{margin:10px 18px 0;padding:10px 12px;background:var(--surf);border:1px solid var(--bd);border-radius:var(--rsm)}
+.workout-note-lbl{font-size:10px;color:var(--tx3);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.workout-note-ta{width:100%;background:transparent;border:none;border-bottom:1px solid var(--bd);padding:4px 0;color:var(--tx2);font-size:12px;font-family:'Barlow',sans-serif;outline:none;resize:none}
+.workout-note-ta:focus{color:var(--tx);border-color:var(--acc)}
+.workout-note-ta::placeholder{color:var(--tx3)}
+
+#active-inner{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:11px 18px calc(var(--nav) + var(--safe) + 80px)}
+.aexcard{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:9px;overflow:hidden}
+.aexhdr{padding:13px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:8px}
+.aexhdr:active{background:var(--surf2)}
+.aex-badge{font-size:11px;font-weight:700;background:var(--acc-dim);color:var(--acc);border-radius:20px;padding:3px 10px;flex-shrink:0}
+.aex-badge.done{background:var(--acc);color:#0a0a0a}
+.aex-actions{display:flex;gap:5px;align-items:center}
+
+.active-btns{padding:0 18px 10px;flex-shrink:0}
+.finbtn{width:100%;padding:15px;border-radius:var(--r);background:var(--acc);color:#0a0a0a;font-size:15px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;border:none;cursor:pointer;margin-bottom:9px;display:none}
+.finbtn.show{display:block}
+.cancelbtn{width:100%;padding:11px;border-radius:var(--r);background:transparent;color:var(--red);font-size:14px;font-weight:600;font-family:'Barlow',sans-serif;border:1px solid var(--red-dim);cursor:pointer}
+
+/* ── HISTORY ── */
+.hcard{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:9px;overflow:hidden}
+.hcard-hdr{padding:13px 14px;display:flex;align-items:flex-start;justify-content:space-between;cursor:pointer}
+.hcard-hdr:active{background:var(--surf2)}
+.hdate{font-size:10px;color:var(--acc);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.hname{font-size:14px;font-weight:600}
+.hstats{display:flex;gap:12px;margin-top:7px;flex-wrap:wrap}
+.hstat{font-size:12px;color:var(--tx2)}
+.hstat span{color:var(--tx);font-weight:600}
+.hdet{display:none;border-top:1px solid var(--bd);padding:11px 14px}
+.hdet.open{display:block}
+.hex-name{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin:10px 0 5px}
+.hex-name:first-child{margin-top:0}
+.hset-row{display:flex;gap:12px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--bd)}
+.hset-row:last-child{border-bottom:none}
+.hset-lbl{color:var(--tx3);width:48px;flex-shrink:0}
+.hset-note{font-size:11px;color:var(--tx3);padding:2px 0 5px;font-style:italic}
+.hnote-block{margin-top:8px;padding:8px 10px;background:var(--acc-dim2);border-radius:6px;font-size:12px;color:var(--tx2);border-left:2px solid var(--acc)}
+.hnote-lbl{font-size:10px;color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.workout-hnote{margin-bottom:10px;padding:10px 12px;background:var(--acc-dim2);border-radius:var(--rsm);border-left:2px solid var(--acc)}
+
+/* ── EVOLUÇÃO ── */
+.evobtn{width:100%;background:var(--surf);border:1px solid var(--bd);border-radius:var(--rsm);padding:11px 13px;text-align:left;cursor:pointer;font-size:14px;font-family:'Barlow',sans-serif;color:var(--tx2);margin-bottom:7px}
+.evobtn.active{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+.evowrap{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-top:3px}
+.evotitle{font-size:14px;font-weight:700;margin-bottom:3px}
+.evosub{font-size:11px;color:var(--tx2);margin-bottom:13px}
+
+/* ── LIBRARY ── */
+.lib-search-wrap{position:relative;margin-bottom:12px}
+.lib-search{width:100%;background:var(--surf);border:1px solid var(--bd2);border-radius:var(--rsm);padding:11px 14px 11px 38px;color:var(--tx);font-size:14px;font-family:'Barlow',sans-serif;outline:none}
+.lib-search:focus{border-color:var(--acc)}
+.lib-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--tx3);font-size:16px;pointer-events:none}
+.muscle-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
+.muscle-tabs::-webkit-scrollbar{display:none}
+.mtab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--bd2);background:transparent;color:var(--tx2);cursor:pointer;white-space:nowrap;font-family:'Barlow',sans-serif}
+.mtab.active{background:var(--acc);border-color:var(--acc);color:#0a0a0a}
+.lib-ex-item{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rsm);padding:12px 14px;margin-bottom:7px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.lib-ex-item:active{border-color:var(--acc);background:var(--acc-dim)}
+.lib-ex-info{flex:1;min-width:0}
+.lib-ex-name{font-size:14px;font-weight:600}
+.lib-ex-muscle{font-size:11px;color:var(--tx2);margin-top:2px}
+.lib-ex-add{font-size:20px;color:var(--acc);flex-shrink:0}
+.lib-empty{text-align:center;padding:30px 0;color:var(--tx3);font-size:13px}
+
+/* ── PERFIL ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.stile{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:15px;text-align:center}
+.sval{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;color:var(--acc);line-height:1}
+.slbl3{font-size:10px;color:var(--tx3);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.actbtn{width:100%;padding:14px 15px;border-radius:var(--r);border:1px solid var(--bd2);background:transparent;color:var(--tx);font-size:14px;font-weight:600;font-family:'Barlow',sans-serif;cursor:pointer;display:flex;align-items:center;gap:11px;margin-bottom:9px;text-align:left}
+.actbtn:active{background:var(--surf2)}
+.aicon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.aicon.exp{background:var(--acc-dim)}.aicon.imp{background:var(--blue-dim)}.aicon.del{background:var(--red-dim)}
+.ainfo-title{font-size:14px;font-weight:600;margin-bottom:1px}
+.ainfo-sub{font-size:12px;color:var(--tx2);font-weight:400}
+.lastbk{font-size:12px;color:var(--tx3);text-align:center;margin:3px 0 14px}
+.danger-zone{border-top:1px solid var(--bd);padding-top:14px;margin-top:6px}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(22,22,22,.96);backdrop-filter:blur(20px);border-top:1px solid var(--bd);display:flex;padding-bottom:var(--safe);z-index:100}
+.nitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:9px 3px;color:var(--tx3);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;user-select:none}
+.nitem.active{color:var(--acc)}
+.nicon{font-size:20px;line-height:1}
+
+/* ── MODALS ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:500;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--surf);border-radius:20px 20px 0 0;padding:22px 18px calc(26px + var(--safe));width:100%;max-width:430px;max-height:90vh;overflow-y:auto}
+.sheet h3{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;margin-bottom:14px}
+.sinp{width:100%;background:var(--surf2);border:1px solid var(--bd2);border-radius:8px;padding:12px 13px;color:var(--tx);font-size:15px;font-family:'Barlow',sans-serif;outline:none;margin-bottom:10px}
+.sinp:focus{border-color:var(--acc)}
+.sconf{width:100%;padding:14px;border-radius:8px;background:var(--acc);color:#0a0a0a;font-size:15px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;border:none;cursor:pointer;margin-bottom:9px}
+.scanc{width:100%;padding:11px;border-radius:8px;background:transparent;color:var(--tx2);font-size:14px;font-family:'Barlow',sans-serif;border:1px solid var(--bd);cursor:pointer}
+
+.conf-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:600;align-items:center;justify-content:center;padding:18px}
+.conf-overlay.open{display:flex}
+.conf-box{background:var(--surf);border-radius:var(--r);padding:22px 18px;width:100%;max-width:320px;text-align:center}
+.conf-box h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;margin-bottom:7px}
+.conf-box p{font-size:13px;color:var(--tx2);margin-bottom:18px;line-height:1.5}
+.conf-yes{width:100%;padding:12px;border-radius:8px;background:var(--red);color:#fff;font-size:14px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;border:none;cursor:pointer;margin-bottom:7px}
+.conf-no{width:100%;padding:10px;border-radius:8px;background:transparent;color:var(--tx2);font-size:14px;font-family:'Barlow',sans-serif;border:1px solid var(--bd);cursor:pointer}
+
+/* toast */
+.toast{position:fixed;bottom:calc(var(--nav) + var(--safe) + 10px);left:50%;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--bd2);border-radius:20px;padding:9px 18px;font-size:13px;font-weight:600;color:var(--tx);z-index:700;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.ok{border-color:var(--acc);color:var(--acc)}
+.toast.err{border-color:var(--red);color:var(--red)}
+
+/* select muscle modal */
+.muscle-opt{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.mopt{padding:7px 13px;border-radius:20px;border:1px solid var(--bd2);background:transparent;color:var(--tx2);font-size:13px;font-family:'Barlow',sans-serif;cursor:pointer}
+.mopt.sel{background:var(--acc);border-color:var(--acc);color:#0a0a0a;font-weight:700}
+.detail-muscle-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dmopt{padding:5px 11px;border-radius:20px;border:1px solid var(--bd2);background:transparent;color:var(--tx2);font-size:12px;font-family:'Barlow',sans-serif;cursor:pointer}
+.dmopt.sel{background:var(--surf3);border-color:var(--bd2);color:var(--tx);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr" id="app-hdr">
+    <span class="logo">⚡<span>GYM</span>LOG</span>
+    <span class="hdr-date" id="hdr-date"></span>
+  </header>
+  <div class="pw" id="pw">
+
+    <!-- TREINOS -->
+    <div class="pg active" id="pg-treinos">
+      <div style="height:4px"></div>
+      <div class="slbl">Meus Treinos</div>
+      <div id="workout-list"></div>
+      <button class="addbtn" onclick="openAddWorkout()">＋ Novo Treino</button>
+    </div>
+
+    <!-- EXERCÍCIOS -->
+    <div class="pg" id="pg-exercicios">
+      <button class="backbtn" onclick="nav('treinos')">← Voltar</button>
+      <div class="wph">
+        <div class="wph-letter" id="ex-letter"></div>
+        <div class="wph-info"><h2 id="ex-title"></h2><p id="ex-subtitle"></p></div>
+      </div>
+      <div id="exercise-list"></div>
+      <button class="addbtn" onclick="openLibrary('add')" style="margin-bottom:10px">＋ Adicionar Exercício</button>
+      <button class="primebtn" onclick="startWorkout()">▶ Iniciar Treino</button>
+    </div>
+
+    <!-- TREINO ATIVO -->
+    <div class="pg" id="pg-active">
+      <div class="active-top">
+        <div class="active-top-row">
+          <span class="active-wname" id="active-title"></span>
+          <span class="active-timer" id="active-timer">00:00</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <div class="prog-txt" id="prog-txt"></div>
+      </div>
+      <div class="workout-note-wrap">
+        <div class="workout-note-lbl">📝 Observação do Treino</div>
+        <textarea class="workout-note-ta" id="workout-note-ta" rows="2" placeholder="Ex: dia pesado, pouco sono..."></textarea>
+      </div>
+      <div id="active-inner"></div>
+      <div class="active-btns">
+        <button class="finbtn" id="fin-btn" onclick="finishWorkout()">🏁 Finalizar Treino</button>
+        <button class="cancelbtn" onclick="cancelWorkout()">Cancelar Treino</button>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="pg" id="pg-historico">
+      <div style="height:4px"></div>
+      <div class="slbl">Histórico</div>
+      <div id="history-list"></div>
+    </div>
+
+    <!-- EVOLUÇÃO -->
+    <div class="pg" id="pg-evolucao">
+      <div style="height:4px"></div>
+      <div class="slbl">Evolução por Exercício</div>
+      <div id="evo-content"></div>
+    </div>
+
+    <!-- BIBLIOTECA -->
+    <div class="pg" id="pg-biblioteca">
+      <div style="height:4px"></div>
+      <div class="slbl">Biblioteca de Exercícios</div>
+      <div class="lib-search-wrap">
+        <span class="lib-search-icon">🔍</span>
+        <input class="lib-search" id="lib-search" placeholder="Buscar exercício..." oninput="renderLibrary()">
+      </div>
+      <div class="muscle-tabs" id="muscle-tabs"></div>
+      <div id="lib-list"></div>
+      <button class="addbtn" onclick="openAddToLibrary()">＋ Adicionar à Biblioteca</button>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="pg" id="pg-perfil">
+      <div style="height:4px"></div>
+      <div class="slbl">Resumo</div>
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="slbl">Backup dos Dados</div>
+      <button class="actbtn" onclick="exportBackup()"><div class="aicon exp">💾</div><div><div class="ainfo-title">Exportar Backup</div><div class="ainfo-sub">Baixa arquivo .json com todos os dados</div></div></button>
+      <button class="actbtn" onclick="document.getElementById('file-input').click()"><div class="aicon imp">📂</div><div><div class="ainfo-title">Importar Backup</div><div class="ainfo-sub">Restaura dados de um arquivo .json</div></div></button>
+      <input type="file" id="file-input" accept=".json" style="display:none" onchange="importBackup(event)">
+      <div class="lastbk" id="lastbk"></div>
+      <div class="danger-zone">
+        <div class="slbl">Zona de Perigo</div>
+        <button class="actbtn" onclick="confirmDo('Apagar todos os dados?','Treinos, exercícios e histórico serão removidos permanentemente.',clearAll)"><div class="aicon del">🗑</div><div><div class="ainfo-title">Apagar Todos os Dados</div><div class="ainfo-sub">Remove tudo deste dispositivo</div></div></button>
+      </div>
+    </div>
+
+  </div><!-- /pw -->
+
+  <nav class="bnav" id="bnav">
+    <div class="nitem active" id="nav-treinos" onclick="nav('treinos')"><span class="nicon">🏋️</span><span>Treinos</span></div>
+    <div class="nitem" id="nav-historico" onclick="nav('historico')"><span class="nicon">📋</span><span>Histórico</span></div>
+    <div class="nitem" id="nav-evolucao" onclick="nav('evolucao')"><span class="nicon">📈</span><span>Evolução</span></div>
+    <div class="nitem" id="nav-biblioteca" onclick="nav('biblioteca')"><span class="nicon">📚</span><span>Biblioteca</span></div>
+    <div class="nitem" id="nav-perfil" onclick="nav('perfil')"><span class="nicon">👤</span><span>Perfil</span></div>
+  </nav>
+</div>
+
+<!-- MODAL: TREINO -->
+<div class="overlay" id="modal-workout">
+  <div class="sheet">
+    <h3 id="mw-title">Novo Treino</h3>
+    <input class="sinp" id="wname-inp" placeholder="Ex: Treino A — Peito e Tríceps">
+    <button class="sconf" onclick="confirmWorkout()">Salvar</button>
+    <button class="scanc" onclick="closeModal('modal-workout')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: ADICIONAR À BIBLIOTECA -->
+<div class="overlay" id="modal-lib-add">
+  <div class="sheet">
+    <h3>Novo Exercício</h3>
+    <input class="sinp" id="lib-ex-name" placeholder="Nome do exercício">
+    <div class="slbl" style="margin-bottom:7px">Grupo Muscular Principal</div>
+    <div class="muscle-opt" id="muscle-opt-sel"></div>
+    <div id="detail-muscle-wrap-container" style="display:none">
+      <div class="slbl" style="margin-bottom:7px">Músculo Específico</div>
+      <div class="detail-muscle-wrap" id="detail-muscle-sel"></div>
+    </div>
+    <button class="sconf" onclick="confirmAddToLibrary()">Adicionar à Biblioteca</button>
+    <button class="scanc" onclick="closeModal('modal-lib-add')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: ADICIONAR EXERCÍCIO AO TREINO (via biblioteca) -->
+<div class="overlay" id="modal-library-pick">
+  <div class="sheet">
+    <h3>Adicionar Exercício</h3>
+    <div class="lib-search-wrap" style="margin-bottom:10px">
+      <span class="lib-search-icon">🔍</span>
+      <input class="lib-search" id="pick-search" placeholder="Buscar exercício..." oninput="renderPicker()">
+    </div>
+    <div class="muscle-tabs" id="pick-tabs"></div>
+    <div id="pick-list"></div>
+    <button class="addbtn" onclick="closeModal('modal-library-pick');openAddToLibrary()" style="margin-bottom:10px">＋ Não encontrei — adicionar novo</button>
+    <button class="scanc" onclick="closeModal('modal-library-pick')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: TROCAR EXERCÍCIO (durante treino ativo) -->
+<div class="overlay" id="modal-swap">
+  <div class="sheet">
+    <h3>Trocar Exercício</h3>
+    <p style="font-size:13px;color:var(--tx2);margin-bottom:12px">Selecione o substituto:</p>
+    <div class="lib-search-wrap" style="margin-bottom:10px">
+      <span class="lib-search-icon">🔍</span>
+      <input class="lib-search" id="swap-search" placeholder="Buscar..." oninput="renderSwap()">
+    </div>
+    <div class="muscle-tabs" id="swap-tabs"></div>
+    <div id="swap-list"></div>
+    <button class="scanc" onclick="closeModal('modal-swap')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: EDITAR SÉRIES DURANTE TREINO -->
+<div class="overlay" id="modal-edit-sets">
+  <div class="sheet">
+    <h3 id="edit-sets-title">Editar Séries</h3>
+    <div id="edit-sets-body"></div>
+    <button class="addbtn" onclick="editAddSet()" style="margin-bottom:10px">＋ Adicionar Série</button>
+    <button class="sconf" onclick="confirmEditSets()">Confirmar</button>
+    <button class="scanc" onclick="closeModal('modal-edit-sets')">Cancelar</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="conf-overlay" id="conf-overlay">
+  <div class="conf-box">
+    <h3 id="conf-title"></h3>
+    <p id="conf-msg"></p>
+    <button class="conf-yes" id="conf-yes-btn">Confirmar</button>
+    <button class="conf-no" onclick="closeConf()">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── CONSTANTS ──────────────────────────────────────────
+const KEY='gymlog_v5';
+const LETTERS=['A','B','C','D','E','F','G','H','I','J'];
+const DAYS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MONTHS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+const MUSCLES={
+  'Peito':['Peitoral Maior','Peitoral Menor','Serrátil Anterior'],
+  'Costas':['Latíssimo do Dorso','Trapézio','Romboides','Eretores da Espinha','Redondo Maior'],
+  'Ombro':['Deltóide Anterior','Deltóide Lateral','Deltóide Posterior','Manguito Rotador'],
+  'Braço':['Bíceps','Tríceps','Braquial','Braquiorradial','Antebraço'],
+  'Perna':['Quadríceps','Isquiotibiais','Glúteo Máximo','Glúteo Médio','Panturrilha','Adutores','Abdutores'],
+  'Abdome':['Reto Abdominal','Oblíquos','Transverso do Abdome'],
+  'Outros':['Corpo Inteiro','Cardio','Mobilidade']
+};
+
+const DEFAULT_LIBRARY=[
+  {id:'l1',name:'Supino Reto',muscle:'Peito',detail:'Peitoral Maior'},
+  {id:'l2',name:'Supino Inclinado',muscle:'Peito',detail:'Peitoral Maior'},
+  {id:'l3',name:'Crucifixo',muscle:'Peito',detail:'Peitoral Maior'},
+  {id:'l4',name:'Crucifixo Inclinado',muscle:'Peito',detail:'Peitoral Maior'},
+  {id:'l5',name:'Crossover',muscle:'Peito',detail:'Peitoral Maior'},
+  {id:'l6',name:'Flexão de Braço',muscle:'Peito',detail:'Peitoral Maior'},
+  {id:'l7',name:'Puxada Alta',muscle:'Costas',detail:'Latíssimo do Dorso'},
+  {id:'l8',name:'Remada Curvada',muscle:'Costas',detail:'Latíssimo do Dorso'},
+  {id:'l9',name:'Remada Unilateral',muscle:'Costas',detail:'Latíssimo do Dorso'},
+  {id:'l10',name:'Pulldown',muscle:'Costas',detail:'Latíssimo do Dorso'},
+  {id:'l11',name:'Desenvolvimento',muscle:'Ombro',detail:'Deltóide Anterior'},
+  {id:'l12',name:'Elevação Lateral',muscle:'Ombro',detail:'Deltóide Lateral'},
+  {id:'l13',name:'Elevação Frontal',muscle:'Ombro',detail:'Deltóide Anterior'},
+  {id:'l14',name:'Crucifixo Invertido',muscle:'Ombro',detail:'Deltóide Posterior'},
+  {id:'l15',name:'Rosca Direta',muscle:'Braço',detail:'Bíceps'},
+  {id:'l16',name:'Rosca Martelo',muscle:'Braço',detail:'Braquial'},
+  {id:'l17',name:'Rosca Concentrada',muscle:'Braço',detail:'Bíceps'},
+  {id:'l18',name:'Tríceps Pulley',muscle:'Braço',detail:'Tríceps'},
+  {id:'l19',name:'Tríceps Francês',muscle:'Braço',detail:'Tríceps'},
+  {id:'l20',name:'Mergulho Tríceps',muscle:'Braço',detail:'Tríceps'},
+  {id:'l21',name:'Agachamento',muscle:'Perna',detail:'Quadríceps'},
+  {id:'l22',name:'Leg Press',muscle:'Perna',detail:'Quadríceps'},
+  {id:'l23',name:'Cadeira Extensora',muscle:'Perna',detail:'Quadríceps'},
+  {id:'l24',name:'Mesa Flexora',muscle:'Perna',detail:'Isquiotibiais'},
+  {id:'l25',name:'Stiff',muscle:'Perna',detail:'Isquiotibiais'},
+  {id:'l26',name:'Cadeira Adutora',muscle:'Perna',detail:'Adutores'},
+  {id:'l27',name:'Hip Thrust',muscle:'Perna',detail:'Glúteo Máximo'},
+  {id:'l28',name:'Panturrilha em Pé',muscle:'Perna',detail:'Panturrilha'},
+  {id:'l29',name:'Abdominal Crunch',muscle:'Abdome',detail:'Reto Abdominal'},
+  {id:'l30',name:'Prancha',muscle:'Abdome',detail:'Transverso do Abdome'},
+];
+
+// ── STATE ──────────────────────────────────────────────
+let S={
+  workouts:[],history:[],library:[...DEFAULT_LIBRARY],
+  currentWorkout:null,lastBackup:null,
+  activeNote:'',selectedLibMuscle:'Todos',swapTargetEi:-1,editSetsEi:-1,
+  editSetsTemp:[],libMode:'browse'
+};
+
+let confCb=null,timerInt=null,wStartTime=null,editWId=null,activeChart=null;
+let selectedMainMuscle='',selectedDetailMuscle='';
+let dragSrcEi=-1;
+
+// ── PERSIST ────────────────────────────────────────────
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{
+    const d=localStorage.getItem(KEY);
+    if(d){const p=JSON.parse(d);Object.assign(S,p);if(!S.library||!S.library.length)S.library=[...DEFAULT_LIBRARY];}
+  }catch(e){}
+}
+
+// ── TOAST ──────────────────────────────────────────────
+let toastT;
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');clearTimeout(toastT);
+  el.textContent=msg;el.className='toast '+type+' show';
+  toastT=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── DATE ───────────────────────────────────────────────
+const now=new Date();
+document.getElementById('hdr-date').textContent=`${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+
+// ── NAVIGATION ─────────────────────────────────────────
+function nav(page){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nitem').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pg-'+page).classList.add('active');
+  const ni=document.getElementById('nav-'+page);if(ni)ni.classList.add('active');
+  document.getElementById('app-hdr').style.display='';
+  document.getElementById('bnav').style.display='';
+  if(page==='treinos')renderWorkouts();
+  if(page==='historico')renderHistory();
+  if(page==='evolucao')renderEvolucao();
+  if(page==='biblioteca'){S.selectedLibMuscle='Todos';renderLibrary();}
+  if(page==='perfil')renderPerfil();
+}
+function showPg(n){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));document.getElementById('pg-'+n).classList.add('active');}
+function getLetter(i){return LETTERS[i%LETTERS.length];}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ── TREINOS ────────────────────────────────────────────
+function renderWorkouts(){
+  const el=document.getElementById('workout-list');
+  if(!S.workouts.length){el.innerHTML='<p style="color:var(--tx3);font-size:14px;padding:18px 0 10px">Nenhum treino ainda. Crie o primeiro!</p>';return;}
+  el.innerHTML=S.workouts.map((w,i)=>`
+    <div class="wcard">
+      <div class="wletter">${getLetter(i)}</div>
+      <div class="winfo" onclick="openWorkout(${w.id})">
+        <div class="wname">${w.name}</div>
+        <div class="wmeta">${w.exercises.length} exercício${w.exercises.length!==1?'s':''}</div>
+      </div>
+      <div class="wactions">
+        <button class="ibtn" onclick="openEditWorkout(${w.id})">✏️</button>
+        <button class="ibtn red" onclick="confirmDo('Apagar treino?','Todos os exercícios serão perdidos.',function(){deleteWorkout(${w.id})})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+function openAddWorkout(){editWId=null;document.getElementById('mw-title').textContent='Novo Treino';document.getElementById('wname-inp').value='';document.getElementById('modal-workout').classList.add('open');setTimeout(()=>document.getElementById('wname-inp').focus(),200);}
+function openEditWorkout(id){editWId=id;const w=S.workouts.find(x=>x.id===id);document.getElementById('mw-title').textContent='Editar Nome';document.getElementById('wname-inp').value=w.name;document.getElementById('modal-workout').classList.add('open');setTimeout(()=>document.getElementById('wname-inp').focus(),200);}
+function confirmWorkout(){
+  const name=document.getElementById('wname-inp').value.trim();if(!name)return;
+  if(editWId!==null){const w=S.workouts.find(x=>x.id===editWId);if(w){w.name=name;if(S.currentWorkout===editWId)document.getElementById('ex-title').textContent=name;}}
+  else{const mx=S.workouts.reduce((m,w)=>Math.max(m,w.id),0);S.workouts.push({id:mx+1,name,exercises:[]});}
+  save();closeModal('modal-workout');renderWorkouts();
+}
+function deleteWorkout(id){S.workouts=S.workouts.filter(w=>w.id!==id);save();renderWorkouts();}
+function openWorkout(id){
+  S.currentWorkout=id;const w=S.workouts.find(x=>x.id===id);
+  document.getElementById('ex-letter').textContent=getLetter(S.workouts.indexOf(w));
+  document.getElementById('ex-title').textContent=w.name;
+  renderExercises();showPg('exercicios');
+}
+
+// ── EXERCISES (edit mode) ──────────────────────────────
+function renderExercises(){
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  document.getElementById('ex-subtitle').textContent=`${w.exercises.length} exercício${w.exercises.length!==1?'s':''}`;
+  const el=document.getElementById('exercise-list');
+  if(!w.exercises.length){el.innerHTML='<p style="color:var(--tx3);font-size:14px;padding:0 0 11px">Nenhum exercício ainda.</p>';return;}
+  el.innerHTML=w.exercises.map((ex,ei)=>{
+    const done=ex.sets.filter(s=>s.done).length;
+    const setsHtml=ex.sets.map((s,si)=>`
+      <div class="set-row" id="sr-${ei}-${si}">
+        <div class="snum">${si+1}</div>
+        <input class="sinput" type="number" inputmode="decimal" value="${s.reps}" placeholder="12" onchange="updSet(${ei},${si},'reps',this.value)">
+        <input class="sinput" type="number" inputmode="decimal" step="0.5" value="${s.weight}" placeholder="0" onchange="updSet(${ei},${si},'weight',this.value)">
+        <div class="scheck ${s.done?'done':''}" onclick="togSet(${ei},${si})"></div>
+        <button class="sdel" onclick="delSet(${ei},${si})">×</button>
+      </div>
+      <div class="set-note-row">
+        <input class="set-note-input" placeholder="Obs da série ${si+1}..." value="${s.note||''}" onchange="updSet(${ei},${si},'note',this.value)">
+      </div>`).join('');
+    return `<div class="excard" id="excard-${ei}" draggable="true" ondragstart="dragStart(event,${ei})" ondragover="dragOver(event,${ei})" ondrop="dragDrop(event,${ei})" ondragend="dragEnd()">
+      <div class="exhdr">
+        <span class="drag-handle" title="Arrastar para reordenar">⠿</span>
+        <div class="ex-main" onclick="toggleEx(${ei})">
+          <div class="exname">${ex.name}</div>
+          <div class="exsumm">${ex.detail?`<span style="color:var(--tx3);font-size:11px">${ex.detail} · </span>`:''}${done}/${ex.sets.length} séries</div>
+        </div>
+        <button class="ibtn red" onclick="confirmDo('Apagar exercício?','Será removido do treino.',function(){deleteExercise(${ei})})">🗑</button>
+        <span class="exchev" id="chev-${ei}" onclick="toggleEx(${ei})">▾</span>
+      </div>
+      <div class="exbody" id="exbody-${ei}">
+        <div class="set-labels"><div class="slbl2">#</div><div class="slbl2">Reps</div><div class="slbl2">kg</div><div class="slbl2">✓</div><div class="slbl2"></div></div>
+        ${setsHtml}
+        <button class="addsetbtn" onclick="addSet(${ei})">+ Adicionar Série</button>
+        <div class="ex-note-wrap">
+          <div class="ex-note-lbl">📝 Observação do Exercício</div>
+          <textarea class="ex-note-ta" placeholder="Ex: aumentar carga semana que vem..." onchange="updExNote(${ei},this.value)">${ex.note||''}</textarea>
+        </div>
+      </div>
+    </div>`;}).join('');
+}
+
+// drag and drop
+function dragStart(e,ei){dragSrcEi=ei;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function dragOver(e,ei){e.preventDefault();if(ei===dragSrcEi)return;document.querySelectorAll('.excard').forEach(c=>c.classList.remove('drag-over'));document.getElementById('excard-'+ei)?.classList.add('drag-over');}
+function dragDrop(e,ei){
+  e.preventDefault();if(ei===dragSrcEi)return;
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  const moved=w.exercises.splice(dragSrcEi,1)[0];w.exercises.splice(ei,0,moved);
+  save();renderExercises();
+}
+function dragEnd(){dragSrcEi=-1;document.querySelectorAll('.excard').forEach(c=>{c.classList.remove('dragging');c.classList.remove('drag-over');});}
+
+// touch drag (mobile)
+let touchDragEi=-1,touchClone=null,touchStartY=0;
+document.addEventListener('touchstart',e=>{
+  const handle=e.target.closest('.drag-handle');if(!handle)return;
+  const card=handle.closest('.excard');if(!card)return;
+  const idx=parseInt(card.id.replace('excard-',''));
+  touchDragEi=idx;touchStartY=e.touches[0].clientY;
+  touchClone=card.cloneNode(true);
+  touchClone.style.cssText=`position:fixed;left:${card.getBoundingClientRect().left}px;top:${card.getBoundingClientRect().top}px;width:${card.offsetWidth}px;opacity:.7;pointer-events:none;z-index:999;background:var(--surf);border:1px solid var(--acc);border-radius:var(--r);`;
+  document.body.appendChild(touchClone);card.style.opacity='.3';
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(touchDragEi<0||!touchClone)return;
+  const dy=e.touches[0].clientY-touchStartY;
+  touchClone.style.top=(touchClone.getBoundingClientRect().top+dy)+'px';
+  touchStartY=e.touches[0].clientY;
+  const el=document.elementFromPoint(e.touches[0].clientX,e.touches[0].clientY);
+  const card=el?.closest('.excard');
+  document.querySelectorAll('.excard').forEach(c=>c.classList.remove('drag-over'));
+  if(card&&card.id!=='excard-'+touchDragEi)card.classList.add('drag-over');
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(touchDragEi<0)return;
+  if(touchClone){touchClone.remove();touchClone=null;}
+  const el=document.elementFromPoint(e.changedTouches[0].clientX,e.changedTouches[0].clientY);
+  const card=el?.closest('.excard');
+  if(card&&card.id!=='excard-'+touchDragEi){
+    const targetEi=parseInt(card.id.replace('excard-',''));
+    const w=S.workouts.find(x=>x.id===S.currentWorkout);
+    if(w){const moved=w.exercises.splice(touchDragEi,1)[0];w.exercises.splice(targetEi,0,moved);save();}
+  }
+  document.querySelectorAll('.excard').forEach(c=>{c.style.opacity='';c.classList.remove('drag-over');});
+  touchDragEi=-1;renderExercises();
+});
+
+function toggleEx(ei){document.getElementById('exbody-'+ei)?.classList.toggle('open');document.getElementById('chev-'+ei)?.classList.toggle('open');}
+function openBody(ei){document.getElementById('exbody-'+ei)?.classList.add('open');document.getElementById('chev-'+ei)?.classList.add('open');}
+function updSet(ei,si,f,v){const w=S.workouts.find(x=>x.id===S.currentWorkout);if(w){w.exercises[ei].sets[si][f]=v;save();}}
+function updExNote(ei,v){const w=S.workouts.find(x=>x.id===S.currentWorkout);if(w){w.exercises[ei].note=v;save();}}
+function togSet(ei,si){const w=S.workouts.find(x=>x.id===S.currentWorkout);if(w){w.exercises[ei].sets[si].done=!w.exercises[ei].sets[si].done;save();renderExercises();openBody(ei);}}
+function addSet(ei){const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;const last=w.exercises[ei].sets.slice(-1)[0]||{reps:'12',weight:''};w.exercises[ei].sets.push({reps:last.reps,weight:'',done:false,note:''});save();renderExercises();openBody(ei);}
+function delSet(ei,si){const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w||w.exercises[ei].sets.length<=1)return;w.exercises[ei].sets.splice(si,1);save();renderExercises();openBody(ei);}
+function deleteExercise(ei){const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;w.exercises.splice(ei,1);save();renderExercises();}
+
+// ── LIBRARY ────────────────────────────────────────────
+function openLibrary(mode){
+  S.libMode=mode||'browse';
+  if(mode==='add'){
+    document.getElementById('pick-search').value='';
+    renderMuscleTabsFor('pick-tabs','pick');
+    renderPicker();
+    document.getElementById('modal-library-pick').classList.add('open');
+  } else {
+    nav('biblioteca');
+  }
+}
+
+function getMuscles(){return['Todos',...Object.keys(MUSCLES)];}
+
+function renderMuscleTabsFor(containerId,prefix){
+  const el=document.getElementById(containerId);
+  el.innerHTML=getMuscles().map(m=>`<button class="mtab ${S.selectedLibMuscle===m?'active':''}" onclick="setMusclePick('${m}','${prefix}')">${m}</button>`).join('');
+}
+
+function setMusclePick(m,prefix){
+  S.selectedLibMuscle=m;
+  renderMuscleTabsFor(prefix+'-tabs',prefix);
+  if(prefix==='pick')renderPicker();
+  else if(prefix==='swap')renderSwap();
+  else renderLibrary();
+}
+
+function filterLib(search,muscle){
+  return S.library.filter(ex=>{
+    const matchM=muscle==='Todos'||ex.muscle===muscle;
+    const matchS=!search||ex.name.toLowerCase().includes(search.toLowerCase())||ex.muscle.toLowerCase().includes(search.toLowerCase());
+    return matchM&&matchS;
+  });
+}
+
+function renderLibrary(){
+  const search=document.getElementById('lib-search')?.value||'';
+  renderMuscleTabsFor('muscle-tabs','lib');
+  const items=filterLib(search,S.selectedLibMuscle);
+  const el=document.getElementById('lib-list');
+  if(!items.length){el.innerHTML='<div class="lib-empty">Nenhum exercício encontrado.</div>';return;}
+  el.innerHTML=items.map(ex=>`
+    <div class="lib-ex-item">
+      <div class="lib-ex-info">
+        <div class="lib-ex-name">${ex.name}</div>
+        <div class="lib-ex-muscle">${ex.muscle}${ex.detail?' · '+ex.detail:''}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderPicker(){
+  const search=document.getElementById('pick-search')?.value||'';
+  renderMuscleTabsFor('pick-tabs','pick');
+  const items=filterLib(search,S.selectedLibMuscle);
+  const el=document.getElementById('pick-list');
+  if(!items.length){el.innerHTML='<div class="lib-empty">Nenhum exercício encontrado.</div>';return;}
+  el.innerHTML=items.map(ex=>`
+    <div class="lib-ex-item" onclick="addExFromLib('${ex.id}')">
+      <div class="lib-ex-info">
+        <div class="lib-ex-name">${ex.name}</div>
+        <div class="lib-ex-muscle">${ex.muscle}${ex.detail?' · '+ex.detail:''}</div>
+      </div>
+      <span class="lib-ex-add">＋</span>
+    </div>`).join('');
+}
+
+function addExFromLib(libId){
+  const libEx=S.library.find(x=>x.id===libId);if(!libEx)return;
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  const mx=w.exercises.reduce((m,e)=>Math.max(m,e.id),0);
+  w.exercises.push({id:mx+1,name:libEx.name,muscle:libEx.muscle,detail:libEx.detail,sets:[{reps:'12',weight:'',done:false,note:''},{reps:'12',weight:'',done:false,note:''},{reps:'12',weight:'',done:false,note:''}],note:''});
+  save();closeModal('modal-library-pick');renderExercises();
+  toast(`${libEx.name} adicionado!`);
+}
+
+function openAddToLibrary(){
+  selectedMainMuscle='';selectedDetailMuscle='';
+  document.getElementById('lib-ex-name').value='';
+  const mainEl=document.getElementById('muscle-opt-sel');
+  mainEl.innerHTML=Object.keys(MUSCLES).map(m=>`<button class="mopt" onclick="selectMainMuscle('${m}')">${m}</button>`).join('');
+  document.getElementById('detail-muscle-wrap-container').style.display='none';
+  document.getElementById('modal-lib-add').classList.add('open');
+  setTimeout(()=>document.getElementById('lib-ex-name').focus(),200);
+}
+
+function selectMainMuscle(m){
+  selectedMainMuscle=m;selectedDetailMuscle='';
+  document.querySelectorAll('.mopt').forEach(b=>b.classList.remove('sel'));
+  event.target.classList.add('sel');
+  const details=MUSCLES[m]||[];
+  const wrap=document.getElementById('detail-muscle-wrap-container');
+  const detEl=document.getElementById('detail-muscle-sel');
+  wrap.style.display='block';
+  detEl.innerHTML=details.map(d=>`<button class="dmopt" onclick="selectDetailMuscle('${d}',this)">${d}</button>`).join('');
+}
+
+function selectDetailMuscle(d,el){
+  selectedDetailMuscle=d;
+  document.querySelectorAll('.dmopt').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function confirmAddToLibrary(){
+  const name=document.getElementById('lib-ex-name').value.trim();
+  if(!name){toast('Digite o nome do exercício','err');return;}
+  if(!selectedMainMuscle){toast('Selecione o grupo muscular','err');return;}
+  const newId='u'+Date.now();
+  S.library.push({id:newId,name,muscle:selectedMainMuscle,detail:selectedDetailMuscle});
+  save();closeModal('modal-lib-add');
+  toast(`${name} adicionado à biblioteca!`);
+  if(document.getElementById('pg-biblioteca').classList.contains('active'))renderLibrary();
+}
+
+// ── SWAP (during active workout) ───────────────────────
+function openSwap(ei){
+  S.swapTargetEi=ei;S.selectedLibMuscle='Todos';
+  document.getElementById('swap-search').value='';
+  renderMuscleTabsFor('swap-tabs','swap');renderSwap();
+  document.getElementById('modal-swap').classList.add('open');
+}
+
+function renderSwap(){
+  const search=document.getElementById('swap-search')?.value||'';
+  renderMuscleTabsFor('swap-tabs','swap');
+  const items=filterLib(search,S.selectedLibMuscle);
+  const el=document.getElementById('swap-list');
+  if(!items.length){el.innerHTML='<div class="lib-empty">Nenhum exercício encontrado.</div>';return;}
+  el.innerHTML=items.map(ex=>`
+    <div class="lib-ex-item" onclick="confirmSwap('${ex.id}')">
+      <div class="lib-ex-info">
+        <div class="lib-ex-name">${ex.name}</div>
+        <div class="lib-ex-muscle">${ex.muscle}${ex.detail?' · '+ex.detail:''}</div>
+      </div>
+      <span class="lib-ex-add">↔</span>
+    </div>`).join('');
+}
+
+function confirmSwap(libId){
+  const libEx=S.library.find(x=>x.id===libId);if(!libEx)return;
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  const ex=w.exercises[S.swapTargetEi];if(!ex)return;
+  ex.name=libEx.name;ex.muscle=libEx.muscle;ex.detail=libEx.detail;
+  save();closeModal('modal-swap');renderActiveWorkout();
+  toast(`Trocado por ${libEx.name}`);
+}
+
+// ── EDIT SETS (during active) ──────────────────────────
+function openEditSets(ei){
+  S.editSetsEi=ei;
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  S.editSetsTemp=w.exercises[ei].sets.map(s=>({...s}));
+  document.getElementById('edit-sets-title').textContent=w.exercises[ei].name;
+  renderEditSetsBody();
+  document.getElementById('modal-edit-sets').classList.add('open');
+}
+
+function renderEditSetsBody(){
+  const el=document.getElementById('edit-sets-body');
+  el.innerHTML=`
+    <div class="set-labels" style="grid-template-columns:20px 1fr 1fr 20px;gap:5px;margin-bottom:8px">
+      <div class="slbl2">#</div><div class="slbl2">Reps</div><div class="slbl2">kg</div><div class="slbl2"></div>
+    </div>`+
+  S.editSetsTemp.map((s,si)=>`
+    <div style="display:grid;grid-template-columns:20px 1fr 1fr 20px;gap:5px;align-items:center;margin-bottom:7px">
+      <div class="snum">${si+1}</div>
+      <input class="sinput" type="number" inputmode="decimal" value="${s.reps}" placeholder="12" onchange="S.editSetsTemp[${si}].reps=this.value">
+      <input class="sinput" type="number" inputmode="decimal" step="0.5" value="${s.weight}" placeholder="0" onchange="S.editSetsTemp[${si}].weight=this.value">
+      <button class="sdel" onclick="editDelSet(${si})">×</button>
+    </div>`).join('');
+}
+
+function editAddSet(){
+  const last=S.editSetsTemp.slice(-1)[0]||{reps:'12',weight:''};
+  S.editSetsTemp.push({reps:last.reps,weight:'',done:false,note:''});
+  renderEditSetsBody();
+}
+function editDelSet(si){if(S.editSetsTemp.length<=1)return;S.editSetsTemp.splice(si,1);renderEditSetsBody();}
+function confirmEditSets(){
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  w.exercises[S.editSetsEi].sets=S.editSetsTemp.map(s=>({...s,done:false}));
+  save();closeModal('modal-edit-sets');renderActiveWorkout();
+}
+
+// ── ACTIVE WORKOUT ─────────────────────────────────────
+function startWorkout(){
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);
+  if(!w||!w.exercises.length){toast('Adicione pelo menos um exercício!','err');return;}
+  w.exercises.forEach(ex=>ex.sets.forEach(s=>s.done=false));
+  S.activeNote='';wStartTime=Date.now();save();
+  document.getElementById('app-hdr').style.display='none';
+  document.getElementById('bnav').style.display='none';
+  showPg('active');
+  document.getElementById('active-title').textContent=w.name;
+  document.getElementById('workout-note-ta').value='';
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    const e=Math.floor((Date.now()-wStartTime)/1000);
+    document.getElementById('active-timer').textContent=`${String(Math.floor(e/60)).padStart(2,'0')}:${String(e%60).padStart(2,'0')}`;
+  },1000);
+  renderActiveWorkout();
+}
+
+function renderActiveWorkout(){
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  const total=w.exercises.reduce((a,ex)=>a+ex.sets.length,0);
+  const done=w.exercises.reduce((a,ex)=>a+ex.sets.filter(s=>s.done).length,0);
+  const pct=total>0?Math.round(done/total*100):0;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=`${done} de ${total} séries concluídas`;
+  document.getElementById('fin-btn').classList.toggle('show',done===total&&total>0);
+
+  document.getElementById('active-inner').innerHTML=w.exercises.map((ex,ei)=>{
+    const exDone=ex.sets.filter(s=>s.done).length;const allDone=exDone===ex.sets.length;
+    const setsHtml=ex.sets.map((s,si)=>`
+      <div style="display:grid;grid-template-columns:20px 1fr 1fr 28px;gap:5px;align-items:center;margin-bottom:6px;opacity:${s.done?.5:1}">
+        <div class="snum">${si+1}</div>
+        <input class="sinput" type="number" inputmode="decimal" value="${s.reps}" placeholder="12" onchange="aUpdSet(${ei},${si},'reps',this.value)">
+        <input class="sinput" type="number" inputmode="decimal" step="0.5" value="${s.weight}" placeholder="0" onchange="aUpdSet(${ei},${si},'weight',this.value)">
+        <div class="scheck ${s.done?'done':''}" onclick="aTogSet(${ei},${si})"></div>
+      </div>
+      ${s.note?`<div class="set-note-row"><span style="font-size:11px;color:var(--tx3);font-style:italic">📝 ${s.note}</span></div>`:''}
+    `).join('');
+    return `<div class="aexcard">
+      <div class="aexhdr" onclick="document.getElementById('aex-${ei}')?.classList.toggle('open')">
+        <div style="min-width:0;flex:1">
+          <div class="exname" style="${allDone?'color:var(--acc)':''}">${ex.name}</div>
+          <div class="exsumm" style="margin-top:2px">${ex.detail?`<span style="color:var(--tx3);font-size:11px">${ex.detail} · </span>`:''}${exDone}/${ex.sets.length} séries</div>
+        </div>
+        <div class="aex-actions" onclick="event.stopPropagation()">
+          <button class="ibtn" title="Trocar exercício" onclick="openSwap(${ei})">↔</button>
+          <button class="ibtn" title="Editar séries" onclick="openEditSets(${ei})">✏️</button>
+        </div>
+        <span class="aex-badge ${allDone?'done':''}" style="margin-left:6px">${allDone?'✓':exDone+'/'+ex.sets.length}</span>
+      </div>
+      <div class="exbody ${ei===0?'open':''}" id="aex-${ei}">
+        <div class="set-labels" style="grid-template-columns:20px 1fr 1fr 28px;gap:5px"><div class="slbl2">#</div><div class="slbl2">Reps</div><div class="slbl2">kg</div><div class="slbl2">✓</div></div>
+        ${setsHtml}
+        ${ex.note?`<div class="ex-note-wrap"><div class="ex-note-lbl">📝 Obs do exercício</div><div style="font-size:12px;color:var(--tx2);font-style:italic">${ex.note}</div></div>`:''}
+      </div>
+    </div>`;}).join('');
+}
+
+function aUpdSet(ei,si,f,v){const w=S.workouts.find(x=>x.id===S.currentWorkout);if(w){w.exercises[ei].sets[si][f]=v;save();}}
+function aTogSet(ei,si){
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  w.exercises[ei].sets[si].done=!w.exercises[ei].sets[si].done;save();renderActiveWorkout();
+  const next=w.exercises.findIndex(ex=>ex.sets.some(s=>!s.done));
+  if(next>=0)document.getElementById('aex-'+next)?.classList.add('open');
+}
+
+function finishWorkout(){
+  const w=S.workouts.find(x=>x.id===S.currentWorkout);if(!w)return;
+  const elapsed=Math.floor((Date.now()-wStartTime)/1000);
+  const dur=`${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;
+  const totalSets=w.exercises.reduce((a,ex)=>a+ex.sets.length,0);
+  const totalVol=w.exercises.reduce((a,ex)=>a+ex.sets.reduce((b,s)=>b+(parseFloat(s.weight)||0)*(parseInt(s.reps)||0),0),0);
+  const workoutNote=document.getElementById('workout-note-ta').value.trim();
+  S.history.unshift({
+    date:new Date().toISOString().split('T')[0],
+    workoutName:w.name,totalSets,totalVolume:Math.round(totalVol),duration:dur,
+    note:workoutNote,
+    exercises:w.exercises.map(ex=>({
+      name:ex.name,muscle:ex.muscle,detail:ex.detail,note:ex.note||'',
+      sets:ex.sets.map(s=>({reps:s.reps,weight:s.weight,note:s.note||''}))
+    }))
+  });
+  w.exercises.forEach(ex=>{ex.sets.forEach(s=>s.done=false);});
+  clearInterval(timerInt);save();
+  document.getElementById('app-hdr').style.display='';document.getElementById('bnav').style.display='';
+  toast('Treino finalizado! 💪');nav('historico');
+}
+
+function cancelWorkout(){
+  confirmDo('Cancelar treino?','O progresso desta sessão será perdido.',()=>{
+    const w=S.workouts.find(x=>x.id===S.currentWorkout);
+    if(w)w.exercises.forEach(ex=>ex.sets.forEach(s=>s.done=false));
+    clearInterval(timerInt);save();
+    document.getElementById('app-hdr').style.display='';document.getElementById('bnav').style.display='';
+    nav('treinos');
+  });
+}
+
+// ── HISTORY ────────────────────────────────────────────
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  if(!S.history.length){el.innerHTML='<p style="color:var(--tx3);font-size:14px;text-align:center;padding:36px 0">Nenhum treino registrado ainda.</p>';return;}
+  el.innerHTML=S.history.map((h,hi)=>{
+    const d=new Date(h.date+'T12:00:00');
+    const exDetail=(h.exercises||[]).map(ex=>`
+      <div class="hex-name">${ex.name}${ex.detail?' <span style="color:var(--tx3);font-size:10px;font-weight:400;text-transform:none">'+ex.detail+'</span>':''}</div>
+      ${ex.sets.map((s,si)=>`
+        <div class="hset-row"><span class="hset-lbl">Série ${si+1}</span><span>${s.reps} reps${s.weight?' · '+s.weight+' kg':''}</span></div>
+        ${s.note?`<div class="hset-note">📝 ${s.note}</div>`:''}`).join('')}
+      ${ex.note?`<div class="hnote-block"><div class="hnote-lbl">Obs do exercício</div>${ex.note}</div>`:''}
+    `).join('');
+    return `<div class="hcard">
+      <div class="hcard-hdr" onclick="togHist(${hi})">
+        <div style="flex:1;min-width:0">
+          <div class="hdate">${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div>
+          <div class="hname">${h.workoutName}</div>
+          <div class="hstats">
+            <div class="hstat"><span>${h.totalSets}</span> séries</div>
+            ${h.totalVolume?`<div class="hstat"><span>${h.totalVolume.toLocaleString('pt-BR')} kg</span></div>`:''}
+            ${h.duration?`<div class="hstat"><span>${h.duration}</span></div>`:''}
+          </div>
+        </div>
+        <span style="color:var(--tx3);font-size:17px;flex-shrink:0" id="hch-${hi}">›</span>
+      </div>
+      <div class="hdet" id="hd-${hi}">
+        ${h.note?`<div class="workout-hnote"><div class="hnote-lbl">📝 Obs do Treino</div>${h.note}</div>`:''}
+        ${exDetail||'<p style="color:var(--tx3);font-size:13px">Sem detalhes.</p>'}
+      </div>
+    </div>`;}).join('');
+}
+function togHist(hi){const d=document.getElementById('hd-'+hi);const c=document.getElementById('hch-'+hi);d.classList.toggle('open');c.textContent=d.classList.contains('open')?'↓':'›';}
+
+// ── EVOLUÇÃO ───────────────────────────────────────────
+function renderEvolucao(){
+  const names=[...new Set(S.history.flatMap(h=>(h.exercises||[]).map(e=>e.name)))].sort();
+  const el=document.getElementById('evo-content');
+  if(!names.length){el.innerHTML='<p style="color:var(--tx3);font-size:14px;text-align:center;padding:36px 0">Complete treinos para ver a evolução.</p>';return;}
+  el.innerHTML=`<div id="evo-sel" style="margin-bottom:13px"></div><div class="evowrap" id="evo-wrap" style="display:none"><div class="evotitle" id="evo-ttl"></div><div class="evosub">Volume total (kg×reps) e peso máximo por sessão</div><canvas id="evo-c" height="200"></canvas><div id="evo-empty"></div></div>`;
+  const sel=document.getElementById('evo-sel');
+  sel.innerHTML=names.map(n=>`<button class="evobtn" onclick="showEvo('${n.replace(/'/g,"\\'")}',this)">${n}</button>`).join('');
+  if(names.length)showEvo(names[0],sel.children[0]);
+}
+function showEvo(name,btn){
+  document.querySelectorAll('.evobtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const sessions=S.history.filter(h=>(h.exercises||[]).some(e=>e.name===name)).map(h=>{
+    const ex=h.exercises.find(e=>e.name===name);
+    const vol=ex.sets.reduce((s,x)=>s+(parseFloat(x.weight)||0)*(parseInt(x.reps)||0),0);
+    const maxW=Math.max(...ex.sets.map(x=>parseFloat(x.weight)||0));
+    const d=new Date(h.date+'T12:00:00');
+    return{label:`${d.getDate()} ${MONTHS[d.getMonth()]}`,vol:Math.round(vol),maxW};
+  }).reverse();
+  const wrap=document.getElementById('evo-wrap');wrap.style.display='block';
+  document.getElementById('evo-ttl').textContent=name;
+  if(activeChart){activeChart.destroy();activeChart=null;}
+  const emEl=document.getElementById('evo-empty');const cv=document.getElementById('evo-c');
+  if(sessions.length<2){cv.style.display='none';emEl.innerHTML='<p style="text-align:center;padding:20px 0;color:var(--tx3);font-size:13px">Faça 2+ sessões para ver o gráfico.</p>';return;}
+  cv.style.display='block';emEl.innerHTML='';
+  activeChart=new Chart(cv.getContext('2d'),{type:'line',data:{labels:sessions.map(s=>s.label),datasets:[{label:'Volume (kg×reps)',data:sessions.map(s=>s.vol),borderColor:'#c8ff00',backgroundColor:'rgba(200,255,0,0.08)',borderWidth:2,pointBackgroundColor:'#c8ff00',pointRadius:5,tension:.3,fill:true,yAxisID:'y'},{label:'Peso máx. (kg)',data:sessions.map(s=>s.maxW),borderColor:'#5b8aff',backgroundColor:'rgba(91,138,255,0)',borderWidth:2,pointBackgroundColor:'#5b8aff',pointRadius:5,tension:.3,yAxisID:'y2',borderDash:[4,3]}]},options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#777',font:{size:11},boxWidth:14}},tooltip:{backgroundColor:'#161616',borderColor:'rgba(255,255,255,.1)',borderWidth:1,titleColor:'#efefef',bodyColor:'#777',padding:10}},scales:{x:{ticks:{color:'#444',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#444',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'},title:{display:true,text:'Volume',color:'#444',font:{size:10}}},y2:{position:'right',ticks:{color:'#5b8aff',font:{size:11}},grid:{display:false},title:{display:true,text:'Peso máx.',color:'#5b8aff',font:{size:10}}}}}});
+}
+
+// ── PERFIL ─────────────────────────────────────────────
+function renderPerfil(){
+  const t=S.history.length;const ser=S.history.reduce((a,h)=>a+(h.totalSets||0),0);
+  const vol=S.history.reduce((a,h)=>a+(h.totalVolume||0),0);const exs=new Set(S.history.flatMap(h=>(h.exercises||[]).map(e=>e.name))).size;
+  document.getElementById('stat-grid').innerHTML=`<div class="stile"><div class="sval">${t}</div><div class="slbl3">Treinos</div></div><div class="stile"><div class="sval">${ser}</div><div class="slbl3">Séries</div></div><div class="stile"><div class="sval">${vol>0?Math.round(vol/1000)+'t':'—'}</div><div class="slbl3">Volume</div></div><div class="stile"><div class="sval">${exs}</div><div class="slbl3">Exercícios</div></div>`;
+  updateLastBk();
+}
+
+// ── BACKUP ─────────────────────────────────────────────
+function exportBackup(){
+  const data={version:3,exportedAt:new Date().toISOString(),workouts:S.workouts,history:S.history,library:S.library.filter(e=>e.id.startsWith('u'))};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=`gymlog-backup-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  S.lastBackup=new Date().toISOString();save();updateLastBk();toast('Backup exportado! 💾');
+}
+function importBackup(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=function(ev){
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.workouts||!data.history){toast('Arquivo inválido','err');return;}
+      confirmDo('Importar backup?','Os dados atuais serão substituídos.',()=>{
+        S.workouts=data.workouts||[];S.history=data.history||[];
+        if(data.library)S.library=[...DEFAULT_LIBRARY.filter(d=>!data.library.find(u=>u.name===d.name)),...data.library];
+        S.lastBackup=new Date().toISOString();save();nav('treinos');toast('Dados restaurados!');
+      });
+    }catch(err){toast('Erro ao ler o arquivo','err');}
+  };
+  r.readAsText(file);e.target.value='';
+}
+function clearAll(){S.workouts=[];S.history=[];S.library=[...DEFAULT_LIBRARY];S.lastBackup=null;save();nav('treinos');toast('Dados apagados','err');}
+function updateLastBk(){
+  const el=document.getElementById('lastbk');if(!el)return;
+  if(S.lastBackup){const d=new Date(S.lastBackup);el.textContent=`Último backup: ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} às ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+  else el.textContent='Nenhum backup realizado ainda';
+}
+
+// ── CONFIRM ────────────────────────────────────────────
+function confirmDo(title,msg,cb){
+  document.getElementById('conf-title').textContent=title;document.getElementById('conf-msg').textContent=msg;
+  confCb=cb;document.getElementById('conf-overlay').classList.add('open');
+}
+document.getElementById('conf-yes-btn').onclick=()=>{if(confCb)confCb();closeConf();};
+function closeConf(){document.getElementById('conf-overlay').classList.remove('open');confCb=null;}
+
+// ── INIT ───────────────────────────────────────────────
+load();renderWorkouts();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
